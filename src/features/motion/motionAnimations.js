@@ -14,22 +14,6 @@ const MOTION_ANIMATION_CONFIG = {
   cardLineStagger: 0.08,
 };
 
-// ---------------------------------------------------------------------------
-// safePlay / safePause — only used by card videos, NOT by the scrub video.
-// The scrub bg-video must NEVER be played via play(); its currentTime is
-// driven exclusively by applySeek() so the browser never fights over frames.
-// ---------------------------------------------------------------------------
-function safePlay(video) {
-  if (!video || video.paused === false) return;
-  video.play().catch(() => { });
-}
-
-function safePause(video) {
-  if (!video || video.paused) return;
-  video.pause();
-}
-
-
 let cachedMaskPosition = null;
 let resizeTimer = null;
 
@@ -79,372 +63,51 @@ function animateMotionTitle() {
   bgVideo.addEventListener('play', pauseScrubVideo);
 
   let videoDuration = 0;
+  let targetTime = 0;
   let seekRafId = null;
-  let seekTimeoutId = null;
-  let pendingSeekTime = null;
-  let seekInProgress = false;
-  let recoveringSeek = false;
+  let isSeeking = false;
   let disposed = false;
-  const seekTolerance = 0.016;
-  const seekTimeout = 2000;
-  const performanceMetrics = {
-    intervalStartedAt: performance.now(),
-    interval: {},
-    totals: {
-      scrollUpdates: 0,
-      seekRequests: 0,
-      seeksStarted: 0,
-      seekedEvents: 0,
-      seeksCompleted: 0,
-      requestsDuringSeek: 0,
-      timestampsReplaced: 0,
-      seekAttemptsReplaced: 0,
-      timeoutCallbacks: 0,
-      timeoutRecoveries: 0,
-      timeoutFoundIdle: 0,
-      recoveryAttempts: 0,
-      recoveryFailures: 0,
-      seekErrors: 0,
-      frameCallbacks: 0,
-      framesBetweenObservedCallbacks: 0,
-      longScrollGaps: 0,
-    },
-    seekDurations: [],
-    lastScrollUpdateAt: null,
-    lastScrollProgress: null,
-    lastPresentedFrames: null,
-  };
-  let performanceReportId = null;
-  let activeSeekStartedAt = null;
-  let videoFrameCallbackId = null;
-  const longScrollGapThreshold = 100;
-  const maxSeekDurationSamples = 500;
 
-  const createPerformanceInterval = () => ({
-    scrollUpdates: 0,
-    progressMin: Infinity,
-    progressMax: -Infinity,
-    progressVariation: 0,
-    maxProgressDelta: 0,
-    longScrollGaps: 0,
-    maxScrollGapMs: 0,
-    seekRequests: 0,
-    seeksStarted: 0,
-    seekedEvents: 0,
-    seeksCompleted: 0,
-    requestsDuringSeek: 0,
-    timestampsReplaced: 0,
-    seekAttemptsReplaced: 0,
-    timeoutCallbacks: 0,
-    timeoutRecoveries: 0,
-    timeoutFoundIdle: 0,
-    recoveryAttempts: 0,
-    recoveryFailures: 0,
-    seekErrors: 0,
-    frameCallbacks: 0,
-    framesBetweenObservedCallbacks: 0,
-    maxPresentationLagMs: 0,
-    decoderProcessingDurationsMs: [],
-  });
-  performanceMetrics.interval = createPerformanceInterval();
-
-  const recordMetric = (name, amount = 1) => {
-    performanceMetrics.interval[name] += amount;
-    performanceMetrics.totals[name] += amount;
-    schedulePerformanceReport();
-  };
-
-  const summarizeSamples = (samples) => {
-    if (!samples.length) return null;
-    const sorted = [...samples].sort((a, b) => a - b);
-    const sum = sorted.reduce((total, sample) => total + sample, 0);
-    return {
-      count: sorted.length,
-      average: sum / sorted.length,
-      min: sorted[0],
-      max: sorted[sorted.length - 1],
-      p95: sorted[Math.ceil(sorted.length * 0.95) - 1],
-    };
-  };
-
-  const emitPerformanceReport = (final = false) => {
-    const now = performance.now();
-    const intervalSeconds = Math.max((now - performanceMetrics.intervalStartedAt) / 1000, 0.001);
-    const interval = performanceMetrics.interval;
-    const progressRange = Number.isFinite(interval.progressMin)
-      ? [interval.progressMin, interval.progressMax]
-      : null;
-    const report = {
-      final,
-      intervalSeconds,
-      scrollTrigger: {
-        updates: interval.scrollUpdates,
-        updatesPerSecond: interval.scrollUpdates / intervalSeconds,
-        progressRange,
-        totalProgressVariation: interval.progressVariation,
-        maxProgressDelta: interval.maxProgressDelta,
-        gapsOver100ms: interval.longScrollGaps,
-        maxGapMs: interval.maxScrollGapMs,
-      },
-      seeks: {
-        requests: interval.seekRequests,
-        started: interval.seeksStarted,
-        startedPerSecond: interval.seeksStarted / intervalSeconds,
-        seekedEvents: interval.seekedEvents,
-        completed: interval.seeksCompleted,
-        completedPerSecond: interval.seeksCompleted / intervalSeconds,
-        requestsDuringSeek: interval.requestsDuringSeek,
-        timestampsReplaced: interval.timestampsReplaced,
-        attemptsReplacedByRecovery: interval.seekAttemptsReplaced,
-        completionLatencyMsRecent500: summarizeSamples(performanceMetrics.seekDurations),
-      },
-      recovery: {
-        timeoutCallbacks: interval.timeoutCallbacks,
-        timeoutRecoveries: interval.timeoutRecoveries,
-        timeoutsFoundIdle: interval.timeoutFoundIdle,
-        recoveryAttempts: interval.recoveryAttempts,
-        recoveryFailures: interval.recoveryFailures,
-        seekErrors: interval.seekErrors,
-      },
-      presentation: {
-        requestVideoFrameCallbackAvailable: typeof bgVideo.requestVideoFrameCallback === 'function',
-        frameCallbacks: interval.frameCallbacks,
-        frameCallbacksPerSecond: interval.frameCallbacks / intervalSeconds,
-        framesBetweenObservedCallbacks: interval.framesBetweenObservedCallbacks,
-        maxLagFromRequestedTimestampMs: interval.maxPresentationLagMs,
-        decoderProcessingDurationMs: summarizeSamples(interval.decoderProcessingDurationsMs),
-      },
-      totals: { ...performanceMetrics.totals },
-    };
-    console.info('[Motion performance]', report);
-    performanceMetrics.interval = createPerformanceInterval();
-    performanceMetrics.intervalStartedAt = now;
-  };
-
-  function schedulePerformanceReport() {
-    if (disposed || performanceReportId !== null) return;
-    performanceReportId = setTimeout(() => {
-      performanceReportId = null;
-      emitPerformanceReport();
-    }, 1000);
-  }
-
-  const onScrollUpdate = (progress) => {
-    const now = performance.now();
-    const interval = performanceMetrics.interval;
-    recordMetric('scrollUpdates');
-    interval.progressMin = Math.min(interval.progressMin, progress);
-    interval.progressMax = Math.max(interval.progressMax, progress);
-    if (performanceMetrics.lastScrollUpdateAt !== null) {
-      const gap = now - performanceMetrics.lastScrollUpdateAt;
-      interval.maxScrollGapMs = Math.max(interval.maxScrollGapMs, gap);
-      if (gap > longScrollGapThreshold) {
-        recordMetric('longScrollGaps');
-      }
-    }
-    if (performanceMetrics.lastScrollProgress !== null) {
-      const delta = Math.abs(progress - performanceMetrics.lastScrollProgress);
-      interval.progressVariation += delta;
-      interval.maxProgressDelta = Math.max(interval.maxProgressDelta, delta);
-    }
-    performanceMetrics.lastScrollUpdateAt = now;
-    performanceMetrics.lastScrollProgress = progress;
-  };
-
-  const recordSeekStart = () => {
-    if (activeSeekStartedAt !== null) recordMetric('seekAttemptsReplaced');
-    activeSeekStartedAt = performance.now();
-    recordMetric('seeksStarted');
-  };
-
-  const onVideoFrame = (_now, metadata) => {
-    videoFrameCallbackId = null;
-    if (disposed) return;
-    recordMetric('frameCallbacks');
-    const interval = performanceMetrics.interval;
-    if (performanceMetrics.lastPresentedFrames !== null
-      && metadata.presentedFrames > performanceMetrics.lastPresentedFrames + 1) {
-      const missedCallbacks = metadata.presentedFrames - performanceMetrics.lastPresentedFrames - 1;
-      recordMetric('framesBetweenObservedCallbacks', missedCallbacks);
-    }
-    performanceMetrics.lastPresentedFrames = metadata.presentedFrames;
-    const desiredTime = pendingSeekTime ?? bgVideo.currentTime;
-    interval.maxPresentationLagMs = Math.max(
-      interval.maxPresentationLagMs,
-      Math.abs(metadata.mediaTime - desiredTime) * 1000,
-    );
-    if (typeof metadata.processingDuration === 'number') {
-      interval.decoderProcessingDurationsMs.push(metadata.processingDuration * 1000);
-    }
-    videoFrameCallbackId = bgVideo.requestVideoFrameCallback(onVideoFrame);
-  };
-
-  const clearSeekTimeout = () => {
-    if (seekTimeoutId !== null) {
-      clearTimeout(seekTimeoutId);
-      seekTimeoutId = null;
-    }
-  };
-
-  const disposeSeek = () => {
-    if (disposed) return;
-    disposed = true;
-    if (seekRafId !== null) cancelAnimationFrame(seekRafId);
+  const performSeek = () => {
     seekRafId = null;
-    if (performanceReportId !== null) clearTimeout(performanceReportId);
-    performanceReportId = null;
-    if (videoFrameCallbackId !== null && typeof bgVideo.cancelVideoFrameCallback === 'function') {
-      bgVideo.cancelVideoFrameCallback(videoFrameCallbackId);
-    }
-    videoFrameCallbackId = null;
-    clearSeekTimeout();
-    pendingSeekTime = null;
-    seekInProgress = false;
-    bgVideo.removeEventListener('play', pauseScrubVideo);
-    bgVideo.removeEventListener('loadedmetadata', initVideoScrub);
-    bgVideo.removeEventListener('seeked', onSeeked);
-    bgVideo.removeEventListener('error', onSeekError);
-    emitPerformanceReport(true);
-  };
+    if (disposed || !videoDuration || isSeeking) return;
 
-  const scheduleSeek = (replaceStalledSeek = false) => {
-    if (disposed || seekInProgress || pendingSeekTime === null || seekRafId !== null) return;
-    seekRafId = requestAnimationFrame(() => {
-      seekRafId = null;
-      if (disposed || seekInProgress || pendingSeekTime === null) return;
-
-      if (bgVideo.seeking && !replaceStalledSeek) {
-        seekInProgress = true;
-        if (activeSeekStartedAt === null) recordSeekStart();
-        startSeekTimeout();
-        return;
-      }
-
-      const targetTime = pendingSeekTime;
-      if (!bgVideo.seeking && Math.abs(bgVideo.currentTime - targetTime) < seekTolerance) {
-        pendingSeekTime = null;
-        recoveringSeek = false;
-        return;
-      }
-
-      seekInProgress = true;
+    if (Math.abs(bgVideo.currentTime - targetTime) > 0.015) {
+      isSeeking = true;
       try {
-        recordSeekStart();
         bgVideo.currentTime = targetTime;
-      } catch (error) {
-        seekInProgress = false;
-        activeSeekStartedAt = null;
-        pendingSeekTime = null;
-        recoveringSeek = false;
-        recordMetric('seekErrors');
-        console.error('Falha ao buscar quadro do vídeo Motion:', error);
-        return;
+      } catch {
+        isSeeking = false;
       }
-      startSeekTimeout();
-    });
+    }
   };
 
-  const finishSeek = () => {
-    clearSeekTimeout();
-    seekInProgress = false;
-    if (disposed || pendingSeekTime === null) return;
-
-    if (Math.abs(bgVideo.currentTime - pendingSeekTime) < seekTolerance) {
-      pendingSeekTime = null;
-      recoveringSeek = false;
-      return;
+  const onSeeked = () => {
+    isSeeking = false;
+    if (disposed || !videoDuration) return;
+    if (Math.abs(bgVideo.currentTime - targetTime) > 0.015 && !seekRafId) {
+      seekRafId = requestAnimationFrame(performSeek);
     }
-    scheduleSeek();
   };
 
-  function startSeekTimeout() {
-    clearSeekTimeout();
-    seekTimeoutId = setTimeout(() => {
-      seekTimeoutId = null;
-      if (disposed || !seekInProgress) return;
-      recordMetric('timeoutCallbacks');
+  const onSeekError = () => {
+    isSeeking = false;
+  };
 
-      if (!bgVideo.seeking) {
-        recordMetric('timeoutFoundIdle');
-        finishSeek();
-        return;
-      }
-
-      if (recoveringSeek) {
-        recordMetric('recoveryFailures');
-        console.error('A busca do vídeo Motion não foi concluída após a tentativa de recuperação.');
-        seekInProgress = false;
-        activeSeekStartedAt = null;
-        pendingSeekTime = null;
-        recoveringSeek = false;
-        return;
-      }
-
-      recordMetric('timeoutRecoveries');
-      recordMetric('recoveryAttempts');
-      console.warn('A busca do vídeo Motion excedeu o tempo limite; priorizando a posição mais recente.');
-      seekInProgress = false;
-      recoveringSeek = true;
-      scheduleSeek(true);
-    }, seekTimeout);
-  }
-
-  function onSeeked() {
-    if (bgVideo.seeking) return;
-    recordMetric('seekedEvents');
-    if (activeSeekStartedAt !== null) {
-      const duration = performance.now() - activeSeekStartedAt;
-      performanceMetrics.seekDurations.push(duration);
-      if (performanceMetrics.seekDurations.length > maxSeekDurationSamples) {
-        performanceMetrics.seekDurations.shift();
-      }
-      activeSeekStartedAt = null;
-      recordMetric('seeksCompleted');
-    }
-    finishSeek();
-  }
-
-  function onSeekError() {
-    clearSeekTimeout();
-    seekInProgress = false;
-    activeSeekStartedAt = null;
-    pendingSeekTime = null;
-    recoveringSeek = false;
-    recordMetric('seekErrors');
-    if (bgVideo.error) {
-      console.error('Erro ao buscar quadro do vídeo Motion:', bgVideo.error);
-    }
-  }
+  bgVideo.addEventListener('seeked', onSeeked);
+  bgVideo.addEventListener('error', onSeekError);
 
   function applySeek(progress) {
     if (disposed || !videoDuration) return;
-    const normalizedProgress = Math.min(Math.max(progress, 0), 1);
-    const requestedTime = normalizedProgress * videoDuration;
-    const previousPendingSeekTime = pendingSeekTime;
-    recordMetric('seekRequests');
-    if (seekInProgress || bgVideo.seeking) {
-      recordMetric('requestsDuringSeek');
+    const normalized = Math.min(Math.max(progress, 0), 1);
+    targetTime = normalized * videoDuration;
+    if (!seekRafId && !isSeeking) {
+      seekRafId = requestAnimationFrame(performSeek);
     }
-    if (previousPendingSeekTime !== null && previousPendingSeekTime !== requestedTime) {
-      recordMetric('timestampsReplaced');
-    }
-    pendingSeekTime = requestedTime;
-    if (!seekInProgress && !bgVideo.seeking
-      && Math.abs(bgVideo.currentTime - pendingSeekTime) < seekTolerance) {
-      pendingSeekTime = null;
-      return;
-    }
-    scheduleSeek();
   }
 
   function initVideoScrub() {
     videoDuration = bgVideo.duration || 0;
-  }
-
-  bgVideo.addEventListener('seeked', onSeeked);
-  bgVideo.addEventListener('error', onSeekError);
-  if (typeof bgVideo.requestVideoFrameCallback === 'function') {
-    videoFrameCallbackId = bgVideo.requestVideoFrameCallback(onVideoFrame);
   }
 
   if (bgVideo.readyState >= 1) {
@@ -452,6 +115,16 @@ function animateMotionTitle() {
   } else {
     bgVideo.addEventListener('loadedmetadata', initVideoScrub, { once: true });
   }
+
+  const disposeSeek = () => {
+    if (disposed) return;
+    disposed = true;
+    if (seekRafId !== null) cancelAnimationFrame(seekRafId);
+    seekRafId = null;
+    bgVideo.removeEventListener('play', pauseScrubVideo);
+    bgVideo.removeEventListener('seeked', onSeeked);
+    bgVideo.removeEventListener('error', onSeekError);
+  };
 
   const isMobile = window.innerWidth <= 768;
 
@@ -477,11 +150,10 @@ function animateMotionTitle() {
       start: 'top top',
       end: '+=150%',
       pin: true,
-      scrub: true,
+      scrub: isMobile ? 1.0 : 0.4,
       anticipatePin: 1,
       onKill: disposeSeek,
       onUpdate(self) {
-        onScrollUpdate(self.progress);
         applySeek(self.progress);
       },
     },
@@ -624,8 +296,6 @@ function animateCardsParallaxEntry() {
   const cardsSection = document.getElementById('motion-cards');
   if (!cardsSection) return;
 
-  const isMobile = window.innerWidth <= 768;
-
   gsap.fromTo(
     cardsSection,
     { yPercent: 10 },
@@ -653,4 +323,6 @@ export function initMotion() {
   animateMotionTitle();
   animateMotionCards();
   animateCardsParallaxEntry();
+
+  ScrollTrigger.refresh();
 }

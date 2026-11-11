@@ -42,14 +42,8 @@
   mask-position: 50% 50%;
   -webkit-mask-size: 52.36vw;
   mask-size: 52.36vw;
-
-  /* FIX 2 — translateZ(0) / will-change:transform criam uma compositing
-     layer separada que conflita com a animação de mask-image no GSAP.
-     Em Chromium e Safari isso fazia a máscara ser promovida para GPU
-     antes do browser terminar de processar o seek, causando flicker.
-     Isolate() via isolation:isolate garante o stacking context sem
-     forçar uma nova layer de compositing desnecessária. */
   isolation: isolate;
+  will-change: mask-size, -webkit-mask-size;
 }
 
 .motion-white-overlay {
@@ -64,7 +58,8 @@
   height: 100%;
   object-fit: cover;
   opacity: 0;
-
+  transform: translateZ(0);
+  will-change: opacity;
 }
 
 

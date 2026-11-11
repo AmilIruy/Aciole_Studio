@@ -42,29 +42,33 @@ if ('requestIdleCallback' in window) {
   setTimeout(loadScrollAndScene, 200);
 }
 
-const loadMotionOnInteraction = () => {
-  const events = ['scroll', 'wheel', 'touchstart', 'mousemove'];
+let isMotionLoaded = false;
+const loadMotion = () => {
+  if (isMotionLoaded) return;
+  isMotionLoaded = true;
 
-  const trigger = () => {
-    events.forEach(e => window.removeEventListener(e, trigger));
-
-    const fetchMotion = () => {
-      import('./features/motion/motionAnimations.js')
-        .then(({ initMotion }) => initMotion())
-        .catch(err => console.error("Erro ao carregar Motion JS", err));
-    };
-
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(fetchMotion, { timeout: 2000 });
-    } else {
-      setTimeout(fetchMotion, 50);
-    }
-  };
-
-  events.forEach(e => window.addEventListener(e, trigger, { passive: true }));
+  import('./features/motion/motionAnimations.js')
+    .then(({ initMotion }) => initMotion())
+    .catch(err => console.error("Erro ao carregar Motion JS", err));
 };
 
-loadMotionOnInteraction();
+const motionTarget = document.getElementById('motion-experience');
+if (motionTarget && 'IntersectionObserver' in window) {
+  const motionObserver = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      loadMotion();
+      motionObserver.disconnect();
+    }
+  }, { rootMargin: '600px 0px 600px 0px' });
+  motionObserver.observe(motionTarget);
+}
+
+const interactionEvents = ['scroll', 'wheel', 'touchstart'];
+const onFirstInteraction = () => {
+  interactionEvents.forEach(e => window.removeEventListener(e, onFirstInteraction));
+  loadMotion();
+};
+interactionEvents.forEach(e => window.addEventListener(e, onFirstInteraction, { passive: true }));
 
 
 
