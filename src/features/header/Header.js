@@ -15,7 +15,7 @@ export function Header() {
         <nav class="header-nav" id="header-nav">
           <a href="#hero">Início</a>
           <a href="#motion-cards">Vídeos</a>
-          <a href="#landing-section">Landing Pages</a>
+          <a href="#landing-section">Modo IA</a>
           <a href="#process-section">Processos</a>
           <a href="#about-section">Sobre</a>
           <a href="#footer-cta">Contato</a>

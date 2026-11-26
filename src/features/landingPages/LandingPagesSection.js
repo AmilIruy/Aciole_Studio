@@ -10,58 +10,62 @@ export function LandingPagesSection() {
       
       <div class="container">
         <div class="landing-content">
-          <span class="landing-tag">02 — EXPERIÊNCIA WEB</span>
+          <span class="landing-tag">02 — MODO IA</span>
           
           <h2 class="landing-title">
-            <span class="landing-line">PÁGINAS FEITAS</span>
-            <span class="landing-line">PARA <em class="highlight">CONVERTER.</em></span>
+            <span class="landing-line">AUDIOVISUAL</span>
+            <span class="landing-line">POTENCIALIZADO <em class="highlight">POR IA.</em></span>
           </h2>
           
           <p class="landing-description global-scroll-gradient">
-            Criamos landing pages modernas, responsivas e desenvolvidas para gerar resultados. Cada projeto é construído com código limpo, organizado e otimizado para oferecer carregamento rápido, excelente desempenho e uma experiência consistente em computadores, tablets e celulares.
-            Aplicamos boas práticas de SEO técnico, estrutura semântica e otimização de performance para melhorar a visibilidade da página nos mecanismos de busca. Também desenvolvemos animações e interações personalizadas que tornam a experiência mais dinâmica e ajudam sua marca a se destacar sem comprometer a velocidade do site.
-            Do design ao código, cada detalhe é pensado para unir estética, performance, acessibilidade e conversão transformando visitantes em clientes.
+            Utilizamos inteligência artificial para acelerar e elevar cada etapa da produção audiovisual. De roteiros e narração gerados com IA a edição automatizada, geração de assets visuais e trilhas sob medida — tudo pensado para entregar mais em menos tempo, sem abrir mão da qualidade criativa.
+            A IA entra como ferramenta de amplificação: vídeos criados com prompts visuais, vozes sintéticas com expressividade real, motion gerado por modelos generativos e efeitos que antes levariam horas, agora em minutos.
+            O resultado é conteúdo audiovisual moderno, dinâmico e alinhado com a identidade da sua marca — do conceito ao arquivo final.
           </p>
           
           <div class="landing-features">
             <div class="landing-feature-card">
               <div class="feature-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-                  <line x1="8" y1="21" x2="16" y2="21"/>
-                  <line x1="12" y1="17" x2="12" y2="21"/>
+                  <polygon points="23 7 16 12 23 17 23 7"/>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                 </svg>
               </div>
-              <span>Design Responsivo</span>
+              <span>Vídeos com IA</span>
             </div>
             
             <div class="landing-feature-card">
               <div class="feature-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="8"/>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="23"/>
+                  <line x1="8" y1="23" x2="16" y2="23"/>
                 </svg>
               </div>
-              <span>SEO Técnico</span>
+              <span>Narração com IA</span>
             </div>
 
             <div class="landing-feature-card">
               <div class="feature-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
                 </svg>
               </div>
-              <span>Alta Performance</span>
+              <span>Assets Gerados por IA</span>
             </div>
 
             <div class="landing-feature-card">
               <div class="feature-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  <polyline points="23 4 23 10 17 10"/>
+                  <polyline points="1 20 1 14 7 14"/>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
                 </svg>
               </div>
-              <span>Integrações Flexíveis</span>
+              <span>Edição Automatizada</span>
             </div>
           </div>
         </div>
@@ -70,7 +74,7 @@ export function LandingPagesSection() {
           <div class="landing-mockup-wrapper">
              <div class="landing-mockup-glow"></div>
              <div class="landing-mockup-card">
-               <img src="${landingMockup}" alt="Landing Page Mockup" loading="lazy" />
+               <img src="${landingMockup}" alt="Modo IA — Produção Audiovisual com Inteligência Artificial" loading="lazy" />
                <div class="mockup-reflection"></div>
              </div>
           </div>
