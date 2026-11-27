@@ -2,10 +2,10 @@ import './hero.css';
 
 
 const WORD_PAIRS = [
-  { word1: 'DIGITAIS', word2: 'RESULTADOS' },
+  { word1: 'VISUAIS', word2: 'RESULTADOS' },
   { word1: 'ANIMADAS', word2: 'IMPACTO' },
-  { word1: 'VISUAIS', word2: 'VENDAS' },
-  { word1: 'INTERATIVAS', word2: 'CONVERSÕES' },
+  { word1: 'DINÂMICAS', word2: 'CONEXÕES' },
+  { word1: 'CRIATIVAS', word2: 'ENGAJAMENTO' },
 ];
 
 const GLITCH_DURATION = 600;
@@ -19,12 +19,12 @@ export function Hero() {
         <div class="hero-content">
           <h1 class="hero-title">
             EXPERIÊNCIAS
-            <span class="blue-light" id="hero-word-1">DIGITAIS</span>
+            <span class="blue-light" id="hero-word-1">VISUAIS</span>
             QUE GERAM
             <span class="highlight-yellow" id="hero-word-2">RESULTADOS.</span>
           </h1>
           <p class="hero-subtitle global-scroll-gradient">
-            Transformamos ideias em experiências digitais memoráveis através de Motion Design e Landing Pages estratégicas.
+            Transformamos ideias em produções audiovisuais memoráveis através de Edição de Vídeo, Motion Design e Inteligência Artificial.
           </p>
           <a href="#motion-cards" class="btn-primary" id="hero-cta">
             Ver trabalhos <span class="arrow">→</span>

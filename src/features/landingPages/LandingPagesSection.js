@@ -1,5 +1,6 @@
 import './landingPages.css';
-import landingMockup from '../../assets/landing_mockup.webp';
+import motionVideo from '../../assets/aviao.mp4?url';
+import motionThumb from '../../assets/motion_thumb.webp';
 
 export function LandingPagesSection() {
   return `
@@ -73,8 +74,20 @@ export function LandingPagesSection() {
         <div class="landing-mockup">
           <div class="landing-mockup-wrapper">
              <div class="landing-mockup-glow"></div>
-             <div class="landing-mockup-card">
-               <img src="${landingMockup}" alt="Modo IA — Produção Audiovisual com Inteligência Artificial" loading="lazy" />
+             <div class="landing-mockup-card landing-video-wrap">
+               <img class="landing-video__thumbnail" src="${motionThumb}" alt="Capa do Vídeo — Modo IA" loading="lazy" />
+               <button class="landing-play-btn" aria-label="Reproduzir vídeo">
+                 <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+               </button>
+               <video
+                 class="landing-video"
+                 data-video="${motionVideo}"
+                 muted
+                 playsinline
+                 loop
+                 preload="none"
+               ></video>
+               <div class="landing-video-overlay"></div>
                <div class="mockup-reflection"></div>
              </div>
           </div>
@@ -82,4 +95,59 @@ export function LandingPagesSection() {
       </div>
     </section>
   `;
+}
+
+export function initLandingVideo() {
+  const wrap = document.querySelector('.landing-video-wrap');
+  if (!wrap) return;
+
+  const video = wrap.querySelector('.landing-video');
+  const playBtn = wrap.querySelector('.landing-play-btn');
+  const thumbnail = wrap.querySelector('.landing-video__thumbnail');
+
+  if (!video || !playBtn) return;
+
+  playBtn.addEventListener('click', () => {
+    document.querySelectorAll('.motion-card__video, .landing-video').forEach((v) => {
+      if (v !== video && !v.paused) {
+        v.pause();
+        const otherWrap = v.closest('.motion-card__video-wrap, .landing-video-wrap');
+        if (otherWrap) {
+          const otherBtn = otherWrap.querySelector('.motion-play-btn, .landing-play-btn');
+          const otherThumb = otherWrap.querySelector('.motion-card__thumbnail, .landing-video__thumbnail');
+          if (otherBtn) otherBtn.classList.remove('hidden');
+          if (otherThumb && v.classList.contains('motion-card__video')) {
+            v.removeAttribute('src');
+            v.load();
+            v.classList.remove('playing');
+            otherThumb.classList.remove('hidden');
+          }
+        }
+      }
+    });
+
+    const dataVideo = video.getAttribute('data-video');
+    if (!video.getAttribute('src') && dataVideo) {
+      video.setAttribute('src', dataVideo);
+      video.load();
+    }
+
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        playBtn.classList.add('hidden');
+        if (thumbnail) thumbnail.classList.add('hidden');
+        video.classList.add('playing');
+      }).catch((err) => {
+        console.error('Erro ao reproduzir o vídeo do Modo IA:', err);
+      });
+    }
+  });
+
+  video.addEventListener('click', () => {
+    if (!video.paused) {
+      video.pause();
+      playBtn.classList.remove('hidden');
+    }
+  });
 }

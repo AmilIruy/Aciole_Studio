@@ -3,7 +3,7 @@ import { Header } from './features/header/Header.js';
 import { initMobileMenu } from './features/header/MobileMenu.js';
 import { Hero, initHeroGlitch, initScrollIndicator } from './features/hero/Hero.js';
 import { MotionSection } from './features/motion/MotionSection.js';
-import { LandingPagesSection } from './features/landingPages/LandingPagesSection.js';
+import { LandingPagesSection, initLandingVideo } from './features/landingPages/LandingPagesSection.js';
 import { AboutSection } from './features/about/AboutSection.js';
 import { ProcessSection } from './features/process/ProcessSection.js';
 import { Footer } from './features/footer/Footer.js';
@@ -22,6 +22,7 @@ document.getElementById('root').innerHTML = `
 
 initMobileMenu();
 initHeroGlitch();
+initLandingVideo();
 const isDesktop = window.matchMedia('(min-width: 769px)').matches;
 
 // Adia Lenis + HeroScene para tempo ocioso — evita long tasks no startup

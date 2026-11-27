@@ -7,9 +7,9 @@ export function AboutSection() {
       <div class="about-bg-layer" id="about-bg-layer"></div>
       <div class="container">
         <div class="about-media">
-          <span class="about-media-label">Yuri Aciole — Designer & Dev</span>
+          <span class="about-media-label">Yuri Aciole — Editor & Motion Designer</span>
           <div class="about-image-frame">
-            <img src="${yuriImage}" alt="Yuri Aciole — Designer e Desenvolvedor da Aciole Studio" class="about-image" />
+            <img src="${yuriImage}" alt="Yuri Aciole — Especialista em Edição de Vídeo e Motion Design na Aciole Studio" class="about-image" />
           </div>
         </div>
 
@@ -25,7 +25,7 @@ export function AboutSection() {
 Ao longo da minha trajetória, desenvolvi projetos que vão de vídeos para redes sociais e conteúdos institucionais a animações e experiências visuais. Tenho interesse especial em explorar a tecnologia e o design como ferramentas para criar trabalhos que vão além da estética: comunicam, envolvem e deixam uma impressão.
           </p>
           <p class="global-scroll-gradient">
-            Criamos experiências digitais e conteúdos visuais que conectam marcas e pessoas, ajudando empresas a se destacar em mercados cada vez mais competitivos.
+            Criamos produções audiovisuais e conteúdos visuais que conectam marcas e pessoas, ajudando empresas e criadores a se destacar em mercados cada vez mais competitivos.
           </p>
 
           <div class="about-stats">

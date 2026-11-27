@@ -45,30 +45,6 @@ export function MotionSection() {
             <div class="motion-card__video-overlay"></div>
           </div>
           <div class="motion-card__desc motion-card__desc--right">
-            <span class="motion-card__tag">Animação &amp; VFX</span>
-            <h2 class="motion-card__title">
-              <span class="motion-card__line">IDEIAS QUE</span>
-              <span class="motion-card__line">GANHAM</span>
-              <span class="motion-card__line"><em>MOVIMENTO.</em></span>
-            </h2>
-            <div class="motion-card__body">
-              <span class="motion-card__line global-scroll-gradient">Animações, motion graphics e efeitos</span>
-              <span class="motion-card__line global-scroll-gradient">visuais que transformam conceitos,</span>
-              <span class="motion-card__line global-scroll-gradient">produtos e identidades em experiências</span>
-              <span class="motion-card__line global-scroll-gradient">que chamam atenção.</span>
-              <div class="motion-card__line motion-card__includes">
-                <ul class="motion-includes-list">
-                  <li>Motion Graphics</li>
-                  <li>Animação Comercial</li>
-                  <li>VFX</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="motion-card motion-card--vertical" id="motion-card-2">
-          <div class="motion-card__desc motion-card__desc--left">
             <span class="motion-card__tag">Conteúdo para Redes</span>
             <h2 class="motion-card__title">
               <span class="motion-card__line">CONTEÚDO</span>
@@ -85,6 +61,30 @@ export function MotionSection() {
                   <li>Reels</li>
                   <li>Vídeos Comerciais</li>
                   <li>Edição de Vídeos Para Instagram</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="motion-card motion-card--horizontal-md" id="motion-card-2">
+          <div class="motion-card__desc motion-card__desc--left">
+            <span class="motion-card__tag">Animação &amp; VFX</span>
+            <h2 class="motion-card__title">
+              <span class="motion-card__line">IDEIAS QUE</span>
+              <span class="motion-card__line">GANHAM</span>
+              <span class="motion-card__line"><em>MOVIMENTO.</em></span>
+            </h2>
+            <div class="motion-card__body">
+              <span class="motion-card__line global-scroll-gradient">Animações, motion graphics e efeitos</span>
+              <span class="motion-card__line global-scroll-gradient">visuais que transformam conceitos,</span>
+              <span class="motion-card__line global-scroll-gradient">produtos e identidades em experiências</span>
+              <span class="motion-card__line global-scroll-gradient">que chamam atenção.</span>
+              <div class="motion-card__line motion-card__includes">
+                <ul class="motion-includes-list">
+                  <li>Motion Graphics</li>
+                  <li>Animação Comercial</li>
+                  <li>VFX</li>
                 </ul>
               </div>
             </div>

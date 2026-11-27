@@ -247,19 +247,23 @@ function animateMotionCards() {
 
     if (playBtn && video) {
       playBtn.addEventListener('click', () => {
-        document.querySelectorAll('.motion-card__video').forEach(v => {
+        document.querySelectorAll('.motion-card__video, .landing-video').forEach(v => {
           if (v !== video && (!v.paused || v.hasAttribute('src'))) {
             v.pause();
-            v.removeAttribute('src');
-            v.load();
-            v.classList.remove('playing');
+            if (v.classList.contains('motion-card__video')) {
+              v.removeAttribute('src');
+              v.load();
+              v.classList.remove('playing');
+            }
 
-            const parent = v.closest('.motion-card__video-wrap');
+            const parent = v.closest('.motion-card__video-wrap, .landing-video-wrap');
             if (parent) {
-              const otherBtn = parent.querySelector('.motion-play-btn');
-              const otherThumb = parent.querySelector('.motion-card__thumbnail');
+              const otherBtn = parent.querySelector('.motion-play-btn, .landing-play-btn');
+              const otherThumb = parent.querySelector('.motion-card__thumbnail, .landing-video__thumbnail');
               if (otherBtn) otherBtn.classList.remove('hidden');
-              if (otherThumb) otherThumb.classList.remove('hidden');
+              if (otherThumb && v.classList.contains('motion-card__video')) {
+                otherThumb.classList.remove('hidden');
+              }
             }
           }
         });

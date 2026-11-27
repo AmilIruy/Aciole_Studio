@@ -10,7 +10,7 @@ export function Footer() {
         </h2>
         <div class="footer-cta-right">
           <p class="global-scroll-gradient">
-            Quer criar uma experiência digital incrível e garantir resultados? Fale com a gente.
+            Quer criar uma produção audiovisual incrível e garantir resultados? Fale com a gente.
           </p>
           <a href="https://wa.me/24999593389" target="_blank" rel="noopener noreferrer" class="footer-cta-btn" id="footer-cta-btn" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
             Solicitar Orçamento
