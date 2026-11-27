@@ -2,6 +2,7 @@ import './motion.css';
 
 
 import motionVideo from '../../assets/aviao.mp4?url';
+import baseAfterVideo from '../../assets/Camada 3-logobaseafter.mp4?url';
 import motionThumb from '../../assets/motion_thumb.webp';
 
 export function MotionSection() {
@@ -30,19 +31,17 @@ export function MotionSection() {
 
         <div class="motion-card motion-card--horizontal-md" id="motion-card-1">
           <div class="motion-card__video-wrap">
-            <img class="motion-card__thumbnail" src="${motionThumb}" alt="Thumbnail do Projeto" loading="lazy" />
-            <button class="motion-play-btn" aria-label="Reproduzir vídeo">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-            </button>
-            <video
-              class="motion-card__video"
-              data-video="${motionVideo}"
-              muted
-              playsinline
-              loop
-              preload="none"
-            ></video>
-            <div class="motion-card__video-overlay"></div>
+            <iframe
+              width="560"
+              height="315"
+              src="https://www.youtube.com/embed/8h13VnmbS_Y?si=sY5xyZmc4Y3hFthB"
+              title="YouTube video player"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
           </div>
           <div class="motion-card__desc motion-card__desc--right">
             <span class="motion-card__tag">Conteúdo para Redes</span>
@@ -96,7 +95,7 @@ export function MotionSection() {
             </button>
             <video
               class="motion-card__video"
-              data-video="${motionVideo}"
+              data-video="${baseAfterVideo}"
               muted
               playsinline
               loop
@@ -114,7 +113,7 @@ export function MotionSection() {
             </button>
             <video
               class="motion-card__video"
-              data-video="${motionVideo}"
+              data-video="${baseAfterVideo}"
               muted
               playsinline
               loop

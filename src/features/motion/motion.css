@@ -177,6 +177,13 @@
     0 0 10px 0.1px hsla(345, 100%, 60%, 0.174);
 }
 
+.motion-card__video-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
 .motion-card__video {
   width: 100%;
   height: 100%;

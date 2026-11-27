@@ -43,6 +43,97 @@
   position: relative;
 }
 
+/* ── Software Tools (Abaixo da foto) ─────────────────────── */
+
+.about-tools {
+  margin-top: 24px;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.about-tools-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 14px;
+}
+
+.about-tools-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.about-tool-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  cursor: default;
+  transition: transform 0.3s ease;
+}
+
+.about-tool-item:hover {
+  transform: translateY(-3px);
+}
+
+.about-tool-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.about-tool-icon img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.about-tool-item:hover .about-tool--pr {
+  filter: drop-shadow(0 0 14px rgba(233, 118, 185, 0.65));
+}
+
+.about-tool-item:hover .about-tool--ae {
+  filter: drop-shadow(0 0 14px rgba(212, 144, 197, 0.65));
+}
+
+.about-tool-item:hover .about-tool--ps {
+  filter: drop-shadow(0 0 14px rgba(49, 168, 255, 0.65));
+}
+
+.about-tool-item:hover .about-tool--ai {
+  filter: drop-shadow(0 0 14px rgba(255, 154, 0, 0.65));
+}
+
+.about-tool-name {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--gray-200);
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+  transition: color 0.3s ease;
+}
+
+.about-tool-item:hover .about-tool-name {
+  color: var(--white);
+}
+
 .about-image-frame {
   position: relative;
   width: 100%;
@@ -286,6 +377,11 @@
     justify-content: center;
     margin-top: 32px;
   }
+
+  .about-tools-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
 }
 
 /* ── Animate-in (usa .visible adicionado pelo visualObserver existente) ─── */
@@ -299,6 +395,18 @@
 .about-section.visible .about-image-frame {
   opacity: 1;
   transform: scale(1) translateY(0);
+}
+
+.about-section .about-tools {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition-delay: 0.25s;
+}
+
+.about-section.visible .about-tools {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .about-section .about-content > *:not(.about-stats) {
