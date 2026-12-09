@@ -14,7 +14,6 @@ document.getElementById('root').innerHTML = `
     ${Hero()}
     ${MotionSection()}
     ${LandingPagesSection()}
-    ${ProcessSection()}
     ${AboutSection()}
   </main>
   ${Footer()}
